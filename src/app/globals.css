@@ -1,26 +1,328 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Surfaces */
+  --color-canvas: #f4f1ec;
+  --color-paper: #ffffff;
+  --color-line: #e4dfef;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Ink */
+  --color-ink: #101a38;
+  --color-ink-2: #3b4668;
+  --color-ink-3: #5c6382;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Brand — مستخرجة من صورة التخرج */
+  --color-navy: #1a2a57;
+  --color-purple: #8b4fc7;
+  --color-violet: #5a6fd8;
+  --color-lavender: #b9a3e3;
+  --color-lilac: #dcd2ef;
+  --color-gold: #c9a24b;
+
+  /* مسحوبة من بكسلات صورة التخرج مباشرة */
+  --color-blush: #c9a2d7; /* حافة الوشاح الفاتحة عند الرقبة */
+  --color-blush-soft: #f2e7f5; /* تخفيف منها لخلفية القسم */
+  --color-plum: #622e90; /* أغمق نقطة بالوشاح — للنصوص */
+
+  /* Type */
+  --font-display: var(--font-instrument);
+  --font-ar: var(--font-readex);
+  --font-body: var(--font-plex-ar);
+  --font-mono: var(--font-plex-mono);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 240ms;
+  --dur-base: 640ms;
+  --dur-slow: 1100ms;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink-2);
+  font-family: var(--font-body), system-ui, sans-serif;
+  /* الميلان يزيح الحواف أفقياً؛ clip يقصّها بلا إنشاء حاوية سكرول */
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--color-lavender);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-purple);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── خلفية الأنشمين ─────────────────────────────────────────
+   radial-gradients مكدّسة بدل blur ضخم: نفس النعومة، وبتتركّب على
+   الـ GPU بدون ما تخنق الـ compositor. الحركة transform واحد فقط. */
+.aurora {
+  background-image:
+    radial-gradient(
+      58% 52% at 10% 6%,
+      color-mix(in oklab, var(--color-purple) 46%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      54% 48% at 90% 16%,
+      color-mix(in oklab, var(--color-violet) 40%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      72% 62% at 44% 104%,
+      color-mix(in oklab, var(--color-lavender) 60%, transparent),
+      transparent 72%
+    );
+}
+
+/* ── الصندوق الزجاجي حول صورة الهيرو ───────────────────────── */
+.glass-frame {
+  background-color: color-mix(in oklab, var(--color-paper) 38%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-blush) 60%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 60px color-mix(in oklab, var(--color-navy) 12%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--color-paper) 75%, transparent);
+}
+
+/* ── الميلان مع السكرول (متوازي المستطيلات) ──────────────────
+   --skew تكتبها ScrollSkew على :root حسب سرعة السكرول.
+   ممنوع استعمالها على عنصر يحتوي sticky أو fixed — transform يكسرهما.
+   وبلا will-change: الغلاف يشمل الصفحة كلها، وطبقة بهذا الحجم مكلفة. */
+.skew-scroll {
+  transform: skewY(var(--skew, 0deg));
+}
+
+/* ── الاسم حرفاً حرفاً ───────────────────────────────────────
+   القناع يخفي الحرف تحت خطّ الأساس فيطلع من العدم لا من الشفافية.
+   padding/margin المتعاكسان يفتحان مجالاً للأجزاء العلوية (نقطة الـ i)
+   دون تغيير التخطيط الخارجي.
+   الانتقال معرَّف داخل حالة inview فقط: عند الخروج يعود الحرف فوراً
+   وهو مخفي، فلا تُرى حركة عكسية ولا يبدو "منتهياً" عند الرجوع. */
+.char-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.2em;
+  margin-top: -0.2em;
+}
+
+.char {
+  display: inline-block;
+  transform: translateY(105%);
+}
+
+[data-inview="true"] .char {
+  transform: translateY(0);
+  transition: transform 950ms var(--ease-out-expo) var(--d, 0ms);
+}
+
+/* ── دخول الأسطر: من تحت، بضبابية، بدوران مكعّبي ─────────────
+   الحاوية تعطي المنظور، وكل سطر يدور حول حافّته السفلية.
+   display:block مقصود — inline-block يبتلع الفراغ بين الكلمات. */
+.lines-3d {
+  perspective: 1000px;
+}
+
+.line-3d {
+  display: block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.5em) rotateX(-72deg);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 700ms var(--ease-out-expo) var(--d, 0ms),
+    filter 700ms var(--ease-out-expo) var(--d, 0ms),
+    transform 900ms var(--ease-out-expo) var(--d, 0ms);
+}
+
+[data-inview="true"] .line-3d {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+/* ── الكتابة الآلية في المحرّر ───────────────────────────────
+   clip-path بدل width: النسبة محسوبة على صندوق السطر نفسه،
+   فلا نحتاج قياس الأحرف (الـ ch لا يصحّ مع العربي داخل mono). */
+.code-line {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-inview="true"] .code-line {
+  animation: type-in var(--dur, 500ms) steps(20, end) var(--d, 0ms) forwards;
+}
+
+@keyframes type-in {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* صفوف المُخرَج تظهر بعد اكتمال سطرها المقابل */
+.out-row {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 520ms var(--ease-out-expo) var(--d, 0ms),
+    transform 520ms var(--ease-out-expo) var(--d, 0ms);
+}
+
+[data-inview="true"] .out-row {
+  opacity: 1;
+  transform: none;
+}
+
+.caret {
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+/* الشرطات تزحف باتجاه السهم: توحي بأن الكود يتدفّق نحو المُخرَج */
+.dash-flow {
+  animation: dash-flow 1.4s linear infinite;
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── زوم خفيف + إزاحة مع السكرول ───────────────────────────── */
+.parallax-img {
+  transform: translateY(var(--py, 0px)) scale(1.14);
+}
+
+/* ── الوشاح أفقياً — فاصل أعلى الفوتر ──────────────────────── */
+.sash-line {
+  background-image: linear-gradient(
+    to left,
+    transparent,
+    var(--color-plum) 18%,
+    var(--color-purple) 50%,
+    var(--color-violet) 82%,
+    transparent
+  );
+}
+
+/* ── شريط الوشاح — فاصل قسم النتيجة ────────────────────────── */
+.sash-band {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-plum),
+    var(--color-purple) 45%,
+    var(--color-violet)
+  );
+}
+
+/* ── شبكة نقاط خفيفة توحي بالـ grid البرمجي ────────────────── */
+.grid-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-navy) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 32px 32px;
+  mask-image: radial-gradient(
+    ellipse 70% 60% at 50% 40%,
+    black 20%,
+    transparent 75%
+  );
+}
+
+/* ── ظل الصورة المفرغة — مشتق من توكن النيفي ───────────────── */
+.photo-shadow {
+  filter: drop-shadow(
+    0 30px 60px color-mix(in oklab, var(--color-navy) 22%, transparent)
+  );
+}
+
+/* ── Reveal on scroll (يُفعّل عبر useReveal) ───────────────── */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-base) var(--ease-out-expo);
+}
+[data-reveal][data-inview="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Aurora: حركة محيطة بطيئة، ما بتأخّر الرسم الأول ──────── */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scale(1.15);
+  }
+}
+
+/* ── رقاقات الكود العائمة ──────────────────────────────────── */
+@keyframes chip-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+/* ── نبض مؤشّر السكرول ─────────────────────────────────────── */
+@keyframes cue-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .line-3d {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  .char {
+    transform: none;
+  }
+  .parallax-img {
+    transform: scale(1.14);
+  }
+  .code-line {
+    clip-path: none;
+  }
+  .out-row {
+    opacity: 1;
+    transform: none;
+  }
+  .dash-flow {
+    animation: none;
+  }
 }
