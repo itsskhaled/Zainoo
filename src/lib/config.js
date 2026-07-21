@@ -16,7 +16,7 @@ export const RESULT_SCORE = "85.4";
 
 export const SITE = {
   name: "زينو",
-  nameLatin: "Zainooo",
+  nameLatin: "Zainoo",
   fullName: "زين رامي عيد",
   track: "توجيهي 2026",
 };

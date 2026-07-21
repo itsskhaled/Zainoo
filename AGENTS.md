@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # Zainoo — Project Rules
 
-هذا المشروع هو landing page عربية (RTL) للاحتفال بتخرّج **زين / زينو (Zainooo)** من الثانوية العامة.
+هذا المشروع هو landing page عربية (RTL) للاحتفال بتخرّج **زين / زينو (Zainoo)** من الثانوية العامة.
 
 **قبل أي شغل على الكود، اقرأ `ZAINOO-SKILL.md` (في جذر المشروع) والتزم فيه حرفياً.**
 فيه: التوكنز، التايبوغرافي، قواعد RTL، قواعد الحركة (CSS أولاً + GSAP للسكرول فقط)، بنية الملفات، أهداف الأداء، والـ checklist النهائي.
