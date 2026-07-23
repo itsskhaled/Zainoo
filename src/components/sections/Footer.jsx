@@ -1,5 +1,6 @@
 import RevealGroup from "@/components/ui/RevealGroup";
 import WordMark from "@/components/ui/WordMark";
+import Star from "@/components/ui/Star";
 import { footer } from "@/lib/content";
 
 export default function Footer() {
@@ -25,10 +26,13 @@ export default function Footer() {
         className="lines-3d mx-auto flex max-w-6xl flex-col items-center text-center"
       >
         <span
-          aria-hidden="true"
-          className="line-3d mt-10 h-px w-16 bg-gold/60"
+          className="line-3d mt-10 flex items-center gap-4"
           style={{ "--d": "110ms" }}
-        />
+        >
+          <span aria-hidden="true" className="h-px w-10 bg-gold/40" />
+          <Star className="star-spin size-4 shrink-0 text-gold" />
+          <span aria-hidden="true" className="h-px w-10 bg-gold/40" />
+        </span>
 
         <p
           className="line-3d mt-8 font-ar text-base text-canvas/70 sm:text-lg"

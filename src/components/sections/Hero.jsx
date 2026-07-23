@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Aurora from "@/components/ui/Aurora";
-import RevealGroup from "@/components/ui/RevealGroup";
+import StarField from "@/components/ui/StarField";
+import Star from "@/components/ui/Star";
+import TiltCard from "@/components/ui/TiltCard";
 import WordMark from "@/components/ui/WordMark";
 import { hero } from "@/lib/content";
 import { SITE } from "@/lib/config";
@@ -23,21 +25,20 @@ export default function Hero() {
     >
       <Aurora />
       <div aria-hidden="true" className="grid-dots absolute inset-0 -z-10" />
+      <StarField className="-z-[5]" />
 
-      {/* الاسم خارج الحاوية المحدودة حتى يأخذ ~85% من عرض الشاشة فعلياً.
-          z-0 يُبقيه خلف الكرت والرقاقات. */}
-      <RevealGroup
-        as="h1"
-        once={false}
-        threshold={0.15}
-        className="pointer-events-none absolute inset-x-0 top-[9%] z-0 text-center"
-      >
+      {/* الاسم الضخم خلف الصورة، يُكشف حرفاً حرفاً بعد رفع الستارة */}
+      <h1 className="hero-word pointer-events-none absolute inset-x-0 top-[9%] z-0 text-center">
         <span className="sr-only">{hero.headlineSr}</span>
         <WordMark className="font-display text-[26vw] leading-[0.85] tracking-[-0.03em] text-navy/20" />
-      </RevealGroup>
+      </h1>
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 pt-6 pb-8 sm:px-10">
-        <p className="shrink-0 font-mono text-[0.66rem] tracking-[0.32em] text-ink-3 uppercase">
+        <p
+          className="hero-in shrink-0 font-mono text-[0.66rem] tracking-[0.32em] text-ink-3 uppercase"
+          style={{ "--d": "120ms" }}
+        >
+          <Star className="star-spin me-2 inline-block size-3.5 align-[-0.15em] text-gold" />
           {SITE.track}
         </p>
 
@@ -47,8 +48,9 @@ export default function Hero() {
             <span
               key={hero.codeChips[i]}
               aria-hidden="true"
-              className={`absolute z-20 rounded-full border border-line bg-paper/80 px-3 py-1.5 font-mono text-[0.7rem] text-ink-3 backdrop-blur-sm ${chip.className}`}
+              className={`hero-fade absolute z-20 rounded-full border border-line bg-paper/80 px-3 py-1.5 font-mono text-[0.7rem] text-ink-3 backdrop-blur-sm ${chip.className}`}
               style={{
+                "--d": `${700 + i * 90}ms`,
                 animation: `chip-float 7s var(--ease-out-expo) ${chip.delay} infinite`,
               }}
             >
@@ -56,22 +58,31 @@ export default function Hero() {
             </span>
           ))}
 
-          {/* الارتفاع 74% حتى يبقى الاسم فوق الكرت ظاهراً وتتداخل معه القبّعة فقط */}
-          <div className="glass-frame relative aspect-[0.78] h-[74%] max-w-[72vw] self-end overflow-hidden rounded-[2rem]">
-            <Image
-              src="/image/zainoo.png"
-              alt={hero.imageAlt}
-              width={1023}
-              height={1537}
-              priority
-              quality={90}
-              sizes="(max-width: 640px) 76vw, 400px"
-              className="h-full w-full object-cover object-bottom select-none"
-            />
+          {/* غلاف الدخول (opacity+translate) منفصل عن الإمالة حتى لا يتعارض
+              مصدرا الـ transform. الارتفاع 74% ليبقى الاسم فوقه ظاهراً */}
+          <div
+            className="hero-in relative aspect-[0.78] h-[74%] max-w-[72vw] self-end"
+            style={{ "--d": "340ms" }}
+          >
+            <TiltCard className="glass-frame h-full w-full overflow-hidden rounded-[2rem]">
+              <Image
+                src="/image/zain-hero.png"
+                alt={hero.imageAlt}
+                width={1023}
+                height={1537}
+                priority
+                quality={90}
+                sizes="(max-width: 640px) 76vw, 400px"
+                className="h-full w-full object-cover object-bottom select-none"
+              />
+            </TiltCard>
           </div>
         </div>
 
-        <div className="mt-7 flex shrink-0 flex-col items-center gap-6">
+        <div
+          className="hero-in mt-7 flex shrink-0 flex-col items-center gap-6"
+          style={{ "--d": "520ms" }}
+        >
           <p className="max-w-[38ch] text-center font-ar text-lg leading-[1.8] font-medium text-balance text-ink sm:text-xl">
             {hero.tagline[0]}
             <br />

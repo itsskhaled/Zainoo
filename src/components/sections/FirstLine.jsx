@@ -1,4 +1,5 @@
 import RevealGroup from "@/components/ui/RevealGroup";
+import Star from "@/components/ui/Star";
 import { firstLine } from "@/lib/content";
 
 const CHAR_MS = 18; // زمن الحرف الواحد
@@ -34,6 +35,7 @@ export default function FirstLine() {
             className="line-3d font-mono text-[0.7rem] tracking-[0.3em] text-plum/70"
             style={{ "--d": "0ms" }}
           >
+            <Star className="star-spin me-2 inline-block size-3.5 align-[-0.15em] text-gold" />
             {firstLine.eyebrow}
           </p>
           <h2

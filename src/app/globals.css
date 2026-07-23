@@ -6,16 +6,16 @@
   --color-paper: #ffffff;
   --color-line: #e4dfef;
 
-  /* Ink */
-  --color-ink: #101a38;
-  --color-ink-2: #3b4668;
-  --color-ink-3: #5c6382;
+  /* Ink — موف دافئ بدل الرمادي المزرق */
+  --color-ink: #1c1230;
+  --color-ink-2: #4c3d5e;
+  --color-ink-3: #766985;
 
-  /* Brand — مستخرجة من صورة التخرج */
-  --color-navy: #1a2a57;
+  /* Brand — مستخرجة من صورة التخرج، مع دفء أكثر وأقل زُرقة */
+  --color-navy: #2a1a45; /* برقوقي غامق — خلفية الأقسام الغامقة (كان نيفي أزرق) */
   --color-purple: #8b4fc7;
-  --color-violet: #5a6fd8;
-  --color-lavender: #b9a3e3;
+  --color-violet: #7d5ccf; /* موف بنفسجي بدل الأزرق البارد */
+  --color-lavender: #c2a8e6;
   --color-lilac: #dcd2ef;
   --color-gold: #c9a24b;
 
@@ -80,12 +80,13 @@ body {
 
 /* ── الصندوق الزجاجي حول صورة الهيرو ───────────────────────── */
 .glass-frame {
-  background-color: color-mix(in oklab, var(--color-paper) 38%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-blush) 60%, transparent);
-  backdrop-filter: blur(14px);
+  background-color: color-mix(in oklab, var(--color-paper) 22%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-blush) 55%, transparent);
+  /* ⬅️ الضبابية: زوّد/قلّل الرقم هنا (px) */
+  backdrop-filter: blur(15px);
   box-shadow:
     0 24px 60px color-mix(in oklab, var(--color-navy) 12%, transparent),
-    inset 0 1px 0 color-mix(in oklab, var(--color-paper) 75%, transparent);
+    inset 0 1px 0 color-mix(in oklab, var(--color-paper) 60%, transparent);
 }
 
 /* ── الميلان مع السكرول (متوازي المستطيلات) ──────────────────
@@ -94,6 +95,136 @@ body {
    وبلا will-change: الغلاف يشمل الصفحة كلها، وطبقة بهذا الحجم مكلفة. */
 .skew-scroll {
   transform: skewY(var(--skew, 0deg));
+}
+
+/* ── دخول الهيرو — يبدأ بعد رفع الستارة (data-entered) ───────
+   العناصر مخفية حتى تُرفع الستارة، فيراها المستخدم تدخل بقوة. */
+.hero-in {
+  opacity: 0;
+  transform: translateY(30px);
+}
+[data-entered="true"] .hero-in {
+  animation: hero-in 850ms var(--ease-out-expo) var(--d, 0ms) forwards;
+}
+@keyframes hero-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* الرقاقات: تلاشٍ فقط (بلا transform) حتى لا يتعارض مع طفوها */
+.hero-fade {
+  opacity: 0;
+}
+[data-entered="true"] .hero-fade {
+  animation: hero-fade 900ms ease var(--d, 0ms) forwards;
+}
+@keyframes hero-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* اسم الهيرو حرفاً حرفاً — يُكشف بعد رفع الستارة، لا بالسكرول */
+[data-entered="true"] .hero-word .char {
+  transform: translateY(0);
+  transition: transform 950ms var(--ease-out-expo) var(--d, 0ms);
+}
+
+/* ── إمالة الكرت مع الماوس (3D) ─────────────────────────────
+   --rx/--ry يكتبهما TiltCard. المنظور على العنصر نفسه. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--ts, 1));
+  transition: transform 260ms var(--ease-out-expo);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ── نجمة الهوية ─────────────────────────────────────────────
+   spin: دوران بطيء مستمر. twinkle: نبض حجم وشفافية.
+   float: دوران + انجراف + وميض معاً — لنجوم الخلفية. */
+.star-spin {
+  animation: star-spin 9s linear infinite;
+}
+@keyframes star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.star-twinkle {
+  animation: star-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%,
+  100% {
+    transform: scale(0.72) rotate(0deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+.star-float {
+  animation: star-float var(--dur, 7s) ease-in-out var(--d, 0s) infinite;
+}
+@keyframes star-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-14px) rotate(180deg) scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+/* نجمة تظهر بقوة عند الـ reveal (دوران + تكبير) */
+.star-pop {
+  opacity: 0;
+  transform: rotate(-120deg) scale(0.2);
+  transition:
+    opacity 700ms var(--ease-out-expo) var(--d, 0ms),
+    transform 800ms var(--ease-out-expo) var(--d, 0ms);
+}
+[data-inview="true"] .star-pop {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── الستارة الافتتاحية (Intro) ─────────────────────────────
+   تغطّي الشاشة عند الفتح، ثم تنزاح لأعلى كاشفةً الموقع.
+   data-open="false" يشغّل الانزياح. */
+.intro-veil {
+  transition:
+    transform 1100ms var(--ease-out-expo),
+    visibility 0s linear 1100ms;
+}
+.intro-veil[data-open="false"] {
+  transform: translateY(-100%);
+  visibility: hidden;
+}
+.intro-line {
+  opacity: 0;
+  transform: translateY(120%);
+  animation: intro-rise 900ms var(--ease-out-expo) var(--d, 0ms) forwards;
+}
+@keyframes intro-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* زر الدخول: تلاشٍ فقط (بلا transform) حتى لا يتعارض مع التمركز/الملاحقة */
+.intro-cta {
+  opacity: 0;
+  animation: hero-fade 600ms ease 1500ms forwards;
 }
 
 /* ── الاسم حرفاً حرفاً ───────────────────────────────────────
@@ -194,6 +325,31 @@ body {
   50% {
     opacity: 0;
   }
+}
+
+/* ── السكرول الأفقي المثبّت ──────────────────────────────────
+   المسار يتحرّك أفقياً بمقدار (عرض المسار − عرض الشاشة) حسب --p.
+   100% = عرض المسار نفسه، 100vw = الشاشة. */
+.h-track {
+  transform: translateX(calc(var(--p, 0) * (100vw - 100%)));
+}
+
+/* دخول/خروج كل بطاقة أفقياً: المراقب يرصد موضعها بعد الـ transform،
+   فتظهر بقوة عند دخولها الشاشة وتختفي بنفس الأنشمين عند خروجها.
+   الانتقال معرّف على الحالتين ليتحرّك الاتجاهان. */
+.h-card {
+  opacity: 0.25;
+  filter: blur(8px);
+  transform: scale(0.86) translateY(28px);
+  transition:
+    opacity 620ms var(--ease-out-expo),
+    filter 620ms var(--ease-out-expo),
+    transform 720ms var(--ease-out-expo);
+}
+.h-card[data-inview="true"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
 }
 
 /* ── زوم خفيف + إزاحة مع السكرول ───────────────────────────── */
@@ -324,5 +480,53 @@ body {
   }
   .dash-flow {
     animation: none;
+  }
+  .intro-line {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .intro-cta {
+    opacity: 1;
+    animation: none;
+  }
+  .star-spin,
+  .star-twinkle,
+  .star-float {
+    animation: none;
+  }
+  .star-pop {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-in,
+  .hero-fade {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .hero-word .char {
+    transform: none;
+  }
+  .tilt {
+    transform: none !important;
+  }
+  /* السكرول الأفقي: يصير عمودياً عادياً */
+  .h-pin-section {
+    height: auto !important;
+  }
+  .h-pin-sticky {
+    position: static !important;
+    height: auto !important;
+  }
+  .h-track {
+    transform: none !important;
+    flex-direction: column;
+    width: 100% !important;
+  }
+  .h-card {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 }

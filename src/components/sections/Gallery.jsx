@@ -1,6 +1,7 @@
 import ParallaxImage from "@/components/ui/ParallaxImage";
 import Reveal from "@/components/ui/Reveal";
 import RevealGroup from "@/components/ui/RevealGroup";
+import Star from "@/components/ui/Star";
 import { gallery } from "@/lib/content";
 
 // تخطيط غير متناظر: كل صورة بمقاسها وموضعها وسرعة parallax مختلفة.
@@ -33,6 +34,13 @@ const LAYOUT = [
     amount: 22,
     sizes: "100vw",
   },
+  // زين في الشارع — عمودية طويلة تملأ يسار الصف الثاني، تُوازن الصورة 03
+  {
+    cell: "lg:col-start-1 lg:col-span-4 lg:row-start-2 lg:mt-40",
+    ratio: "aspect-[3/4]",
+    amount: 50,
+    sizes: "(max-width: 1024px) 100vw, 32vw",
+  },
 ];
 
 export default function Gallery() {
@@ -44,6 +52,7 @@ export default function Gallery() {
             className="line-3d font-mono text-[0.7rem] tracking-[0.3em] text-blush/70"
             style={{ "--d": "0ms" }}
           >
+            <Star className="star-spin me-2 inline-block size-3.5 align-[-0.15em] text-gold" />
             {gallery.eyebrow}
           </p>
           <h2

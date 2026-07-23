@@ -1,5 +1,6 @@
 import ParallaxImage from "@/components/ui/ParallaxImage";
 import RevealGroup from "@/components/ui/RevealGroup";
+import Star from "@/components/ui/Star";
 import { letter } from "@/lib/content";
 
 const STAGGER = 95; // ms بين سطر والتالي
@@ -22,7 +23,7 @@ export default function Letter() {
         {/* الصورة — صفر طبقات فوقها، زوم خفيف يتحرّك مع السكرول */}
         <ParallaxImage
           className="h-full w-full"
-          src="/image/20260615_182404.jpg"
+          src="/image/zain-04.jpg"
           alt={letter.imageAlt}
           fill
           quality={90}
@@ -36,6 +37,7 @@ export default function Letter() {
               className="line-3d font-mono text-[0.7rem] tracking-[0.3em] text-blush/70"
               style={delay(0)}
             >
+              <Star className="star-spin me-2 inline-block size-3.5 align-[-0.15em] text-gold" />
               {letter.eyebrow}
             </p>
 

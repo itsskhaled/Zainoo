@@ -1,4 +1,5 @@
 import Reveal from "@/components/ui/Reveal";
+import Star from "@/components/ui/Star";
 import ScoreCounter from "@/components/ui/ScoreCounter";
 import { result } from "@/lib/content";
 import { RESULT_ANNOUNCED, RESULT_SCORE } from "@/lib/config";
@@ -19,6 +20,7 @@ export default function Result() {
             as="p"
             className="font-mono text-[0.7rem] tracking-[0.28em] text-plum/70"
           >
+            <Star className="star-spin me-2 inline-block size-3.5 align-[-0.15em] text-gold" />
             {result.eyebrow}
           </Reveal>
 
