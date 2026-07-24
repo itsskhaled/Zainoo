@@ -154,7 +154,7 @@ export const firstLine = {
       { t: "zain." },
       { t: "score", c: "prop" },
       { t: "     = " },
-      { t: "99.9", c: "num" },
+      { t: "86.1", c: "num" },
       { t: ";" },
     ],
     [
@@ -175,7 +175,7 @@ export const firstLine = {
   rows: [
     { line: 0, label: "الاسم", value: "زين" },
     { line: 2, label: "سنة التخرّج", value: "2026", ltr: true },
-    { line: 3, label: "المعدّل", value: "99.9", ltr: true },
+    { line: 3, label: "المعدّل", value: "86.1", ltr: true },
     { line: 4, label: "الخطوة الجاية", value: "تطوير الويب", accent: true },
   ],
   finalLine: 6,

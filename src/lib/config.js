@@ -10,7 +10,7 @@
 export const RESULT_ANNOUNCED = true;
 
 // ⬅️ المعدّل: بدّل الرقم هون وبس. اكتبه كنص بين علامتي التنصيص.
-export const RESULT_SCORE = "99.9";
+export const RESULT_SCORE = "86.1";
 
 // ═══════════════════════════════════════════════════════════════
 
